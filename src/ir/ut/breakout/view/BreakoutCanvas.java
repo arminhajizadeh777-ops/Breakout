@@ -1,6 +1,8 @@
 package ir.ut.breakout.view;
 
 import ir.ut.breakout.config.GameConstants;
+import ir.ut.breakout.model.Ball;
+import ir.ut.breakout.model.GameState;
 import ir.ut.breakout.model.Paddle;
 import ir.ut.breakout.model.ReadOnlyGameModel;
 
@@ -36,6 +38,7 @@ public class BreakoutCanvas extends JPanel {
                     RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             drawHud(g);
             drawPaddle(g);
+            drawBall(g);
             drawReadyMessage(g);
         } finally {
             g.dispose();
@@ -77,15 +80,24 @@ public class BreakoutCanvas extends JPanel {
                 GameConstants.PADDLE_CORNER_ARC);
     }
 
+    private void drawBall(Graphics2D g) {
+        Ball ball = model.getBall();
+        g.setColor(GameConstants.COLOR_BALL);
+        g.fillOval((int) Math.round(ball.getX()),
+                (int) Math.round(ball.getY()),
+                (int) ball.getWidth(),
+                (int) ball.getHeight());
+    }
+
     private void drawReadyMessage(Graphics2D g) {
-        if (model.getGameState() != ir.ut.breakout.model.GameState.READY) {
+        if (model.getGameState() != GameState.READY) {
             return;
         }
 
         g.setColor(GameConstants.COLOR_HUD_TEXT);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD,
                 GameConstants.READY_TITLE_FONT_SIZE));
-        drawCentered(g, "PADDLE PRACTICE", GameConstants.READY_TITLE_Y);
+        drawCentered(g, "PRESS SPACE TO SERVE", GameConstants.READY_TITLE_Y);
 
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN,
                 GameConstants.READY_HINT_FONT_SIZE));

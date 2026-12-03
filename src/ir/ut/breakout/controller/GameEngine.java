@@ -15,13 +15,15 @@ import java.awt.event.ActionListener;
 public class GameEngine implements ActionListener {
     private final GameModel model;
     private final BreakoutCanvas canvas;
+    private final CollisionManager collisionManager;
     private final InputHandler inputHandler;
     private final Timer timer;
 
     public GameEngine() {
         model = new GameModel();
         canvas = new BreakoutCanvas(model);
-        inputHandler = new InputHandler();
+        collisionManager = new CollisionManager();
+        inputHandler = new InputHandler(model);
         canvas.addKeyListener(inputHandler);
         canvas.addFocusListener(inputHandler);
         timer = new Timer(GameConstants.TIMER_DELAY_MS, this);
@@ -46,6 +48,14 @@ public class GameEngine implements ActionListener {
             } else if (inputHandler.isRightPressed() && !inputHandler.isLeftPressed()) {
                 paddle.moveRight();
             }
+        }
+
+        if (state == GameState.READY) {
+            // Moving the paddle also moves the parked ball.
+            model.getBall().attachToPaddle(model.getPaddle());
+        } else if (state == GameState.RUNNING) {
+            model.getBall().move();
+            collisionManager.checkWallCollisions(model);
         }
         canvas.repaint();
     }

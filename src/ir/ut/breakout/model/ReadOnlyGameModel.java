@@ -4,6 +4,8 @@ package ir.ut.breakout.model;
 public interface ReadOnlyGameModel {
     Paddle getPaddle();
 
+    Ball getBall();
+
     int getScore();
 
     int getHighScore();
@@ -12,7 +14,7 @@ public interface ReadOnlyGameModel {
 
     GameState getGameState();
 
-    // getBall(), getBricks(), getRemainingBricks(), and getStorageModeName()
-    // are added as those entities enter the game in later milestones.
+    // getBricks(), getRemainingBricks(), and getStorageModeName() are added
+    // when the relevant features arrive in subsequent milestones.
 }
 

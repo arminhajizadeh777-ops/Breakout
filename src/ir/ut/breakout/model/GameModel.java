@@ -5,6 +5,7 @@ import ir.ut.breakout.config.GameConstants;
 /** Owns gameplay state; the view cannot change it through ReadOnlyGameModel. */
 public class GameModel implements ReadOnlyGameModel {
     private final Paddle paddle;
+    private final Ball ball;
     private int score;
     private int highScore;
     private int lives;
@@ -12,6 +13,7 @@ public class GameModel implements ReadOnlyGameModel {
 
     public GameModel() {
         paddle = new Paddle();
+        ball = new Ball();
         resetGame();
     }
 
@@ -19,13 +21,31 @@ public class GameModel implements ReadOnlyGameModel {
     public void resetGame() {
         score = 0;
         lives = GameConstants.INITIAL_LIVES;
-        paddle.reset();
+        resetBallAndPaddle();
         gameState = GameState.READY;
+    }
+
+    /** Return the ball to its launch position at the centre of the paddle. */
+    public void resetBallAndPaddle() {
+        paddle.reset();
+        ball.attachToPaddle(paddle);
+    }
+
+    public void setGameState(GameState state) {
+        if (state == null) {
+            throw new IllegalArgumentException("Game state cannot be null");
+        }
+        gameState = state;
     }
 
     @Override
     public Paddle getPaddle() {
         return paddle;
+    }
+
+    @Override
+    public Ball getBall() {
+        return ball;
     }
 
     @Override

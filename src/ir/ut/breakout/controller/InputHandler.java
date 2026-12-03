@@ -1,5 +1,8 @@
 package ir.ut.breakout.controller;
 
+import ir.ut.breakout.model.GameModel;
+import ir.ut.breakout.model.GameState;
+
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.awt.event.KeyAdapter;
@@ -7,20 +10,40 @@ import java.awt.event.KeyEvent;
 
 /** Tracks held keys; the game loop, not key-repeat events, drives movement. */
 public class InputHandler extends KeyAdapter implements FocusListener {
+    private final GameModel model;
     private boolean leftPressed;
     private boolean rightPressed;
+    private boolean spacePressed;
     private boolean leftArrowPressed;
     private boolean aPressed;
     private boolean rightArrowPressed;
     private boolean dPressed;
 
+    public InputHandler(GameModel model) {
+        this.model = model;
+    }
+
     @Override
     public void keyPressed(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.VK_SPACE) {
+            if (!spacePressed) {
+                spacePressed = true;
+                if (model.getGameState() == GameState.READY) {
+                    model.getBall().launch();
+                    model.setGameState(GameState.RUNNING);
+                }
+            }
+            return;
+        }
         updateKey(event.getKeyCode(), true);
     }
 
     @Override
     public void keyReleased(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.VK_SPACE) {
+            spacePressed = false;
+            return;
+        }
         updateKey(event.getKeyCode(), false);
     }
 
@@ -60,6 +83,7 @@ public class InputHandler extends KeyAdapter implements FocusListener {
 
     @Override
     public void focusLost(FocusEvent event) {
+        spacePressed = false;
         leftArrowPressed = false;
         aPressed = false;
         rightArrowPressed = false;
