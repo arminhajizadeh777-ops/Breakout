@@ -56,6 +56,12 @@ public class GameEngine implements ActionListener {
         } else if (state == GameState.RUNNING) {
             model.getBall().move();
             collisionManager.checkWallCollisions(model);
+            collisionManager.checkPaddleCollision(model);
+
+            if (model.getBall().getY() + GameConstants.BALL_DIAMETER
+                    > GameConstants.CANVAS_HEIGHT) {
+                model.loseLife();
+            }
         }
         canvas.repaint();
     }

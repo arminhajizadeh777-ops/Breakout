@@ -3,8 +3,9 @@ package ir.ut.breakout.controller;
 import ir.ut.breakout.config.GameConstants;
 import ir.ut.breakout.model.Ball;
 import ir.ut.breakout.model.GameModel;
+import ir.ut.breakout.model.Paddle;
 
-/** Wall collisions for milestone 2; paddle and brick collisions arrive later. */
+/** Resolves wall and paddle collisions; brick collisions arrive in milestone 4. */
 public class CollisionManager {
     public void checkWallCollisions(GameModel model) {
         Ball ball = model.getBall();
@@ -23,5 +24,30 @@ public class CollisionManager {
             ball.setY(GameConstants.HUD_HEIGHT);
             ball.reverseY();
         }
+    }
+
+    /** Deflect the ball according to its horizontal impact position on the paddle. */
+    public void checkPaddleCollision(GameModel model) {
+        Ball ball = model.getBall();
+        Paddle paddle = model.getPaddle();
+
+        // A ball that is moving upward must not bounce on the paddle again.
+        if (ball.getVy() <= 0 || !ball.intersects(paddle)) {
+            return;
+        }
+
+        double paddleCenter = paddle.getX() + paddle.getWidth() / 2.0;
+        double halfWidth = paddle.getWidth() / 2.0;
+        double ballCenter = ball.getX() + ball.getRadius();
+        double deltaX = ballCenter - paddleCenter;
+        double offset = Math.max(-1.0, Math.min(1.0, deltaX / halfWidth));
+        double angle = offset * Math.toRadians(GameConstants.MAX_BOUNCE_ANGLE_DEG);
+
+        double speed = Math.hypot(ball.getVx(), ball.getVy());
+        ball.setVx(speed * Math.sin(angle));
+        ball.setVy(-Math.abs(speed * Math.cos(angle)));
+
+        // Separate overlapping bounding boxes to prevent sticking/jitter.
+        ball.setY(paddle.getY() - 2 * ball.getRadius());
     }
 }

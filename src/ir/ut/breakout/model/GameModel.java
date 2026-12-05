@@ -31,6 +31,21 @@ public class GameModel implements ReadOnlyGameModel {
         ball.attachToPaddle(paddle);
     }
 
+    /** The bottom boundary costs one life; the third miss ends the game. */
+    public void loseLife() {
+        if (gameState != GameState.RUNNING || lives <= 0) {
+            return;
+        }
+
+        lives--;
+        if (lives > 0) {
+            resetBallAndPaddle();
+            gameState = GameState.READY;
+        } else {
+            gameState = GameState.GAME_OVER;
+        }
+    }
+
     public void setGameState(GameState state) {
         if (state == null) {
             throw new IllegalArgumentException("Game state cannot be null");

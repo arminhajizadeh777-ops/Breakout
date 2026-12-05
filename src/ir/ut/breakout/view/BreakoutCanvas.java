@@ -39,7 +39,7 @@ public class BreakoutCanvas extends JPanel {
             drawHud(g);
             drawPaddle(g);
             drawBall(g);
-            drawReadyMessage(g);
+            drawStateMessage(g);
         } finally {
             g.dispose();
         }
@@ -89,19 +89,24 @@ public class BreakoutCanvas extends JPanel {
                 (int) ball.getHeight());
     }
 
-    private void drawReadyMessage(Graphics2D g) {
-        if (model.getGameState() != GameState.READY) {
+    private void drawStateMessage(Graphics2D g) {
+        GameState state = model.getGameState();
+        if (state != GameState.READY && state != GameState.GAME_OVER) {
             return;
         }
 
         g.setColor(GameConstants.COLOR_HUD_TEXT);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD,
                 GameConstants.READY_TITLE_FONT_SIZE));
-        drawCentered(g, "PRESS SPACE TO SERVE", GameConstants.READY_TITLE_Y);
+        drawCentered(g, state == GameState.READY
+                        ? "PRESS SPACE TO SERVE" : "GAME OVER",
+                GameConstants.READY_TITLE_Y);
 
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN,
                 GameConstants.READY_HINT_FONT_SIZE));
-        drawCentered(g, "Move with LEFT / RIGHT or A / D",
+        drawCentered(g, state == GameState.READY
+                        ? "Move with LEFT / RIGHT or A / D"
+                        : "All three lives lost - restart to try again",
                 GameConstants.READY_HINT_Y);
     }
 
