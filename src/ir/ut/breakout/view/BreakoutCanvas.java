@@ -2,17 +2,21 @@ package ir.ut.breakout.view;
 
 import ir.ut.breakout.config.GameConstants;
 import ir.ut.breakout.model.Ball;
+import ir.ut.breakout.model.Brick;
 import ir.ut.breakout.model.GameState;
 import ir.ut.breakout.model.Paddle;
 import ir.ut.breakout.model.ReadOnlyGameModel;
 
 import javax.swing.JPanel;
+import java.awt.BasicStroke;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Stroke;
 
 /** Presentation only: reads the model, paints the scene, never mutates gameplay. */
 public class BreakoutCanvas extends JPanel {
@@ -37,6 +41,7 @@ public class BreakoutCanvas extends JPanel {
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
                     RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             drawHud(g);
+            drawBricks(g);
             drawPaddle(g);
             drawBall(g);
             drawStateMessage(g);
@@ -62,11 +67,61 @@ public class BreakoutCanvas extends JPanel {
                 GameConstants.HUD_TEXT_BASELINE);
 
         String scoreText = "SCORE: " + model.getScore()
-                + "    BEST: " + model.getHighScore();
+                + "    BEST: " + model.getHighScore()
+                + "    [" + model.getStorageModeName() + "]";
         g.drawString(scoreText,
                 GameConstants.CANVAS_WIDTH - GameConstants.HUD_SIDE_PADDING
                         - metrics.stringWidth(scoreText),
                 GameConstants.HUD_TEXT_BASELINE);
+    }
+
+    private void drawBricks(Graphics2D g) {
+        for (Brick[] row : model.getBricks()) {
+            for (Brick brick : row) {
+                if (brick.isDestroyed()) {
+                    continue;
+                }
+
+                int x = (int) Math.round(brick.getX());
+                int y = (int) Math.round(brick.getY());
+                int width = (int) brick.getWidth();
+                int height = (int) brick.getHeight();
+                Color color = colorForRow(brick.getRow());
+
+                g.setColor(brick.isDamaged() ? color.darker() : color);
+                g.fillRoundRect(x, y, width, height,
+                        GameConstants.BRICK_CORNER_ARC,
+                        GameConstants.BRICK_CORNER_ARC);
+
+                if (brick.isDamaged()) {
+                    Stroke oldStroke = g.getStroke();
+                    g.setStroke(new BasicStroke(GameConstants.BRICK_CRACK_WIDTH));
+                    g.setColor(GameConstants.COLOR_BG);
+                    g.drawLine(x + GameConstants.BRICK_CRACK_INSET,
+                            y + GameConstants.BRICK_CRACK_INSET,
+                            x + width - GameConstants.BRICK_CRACK_INSET,
+                            y + height - GameConstants.BRICK_CRACK_INSET);
+                    g.setStroke(oldStroke);
+                }
+            }
+        }
+    }
+
+    private Color colorForRow(int row) {
+        switch (row) {
+            case 0:
+                return GameConstants.COLOR_ROW_0_GOLD;
+            case 1:
+                return GameConstants.COLOR_ROW_1_SILVER;
+            case 2:
+                return GameConstants.COLOR_ROW_2_EMERALD;
+            case 3:
+                return GameConstants.COLOR_ROW_3_CYAN;
+            case 4:
+                return GameConstants.COLOR_ROW_4_CORAL;
+            default:
+                throw new IllegalArgumentException("Unexpected brick row: " + row);
+        }
     }
 
     private void drawPaddle(Graphics2D g) {

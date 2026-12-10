@@ -57,6 +57,7 @@ public class GameEngine implements ActionListener {
             model.getBall().move();
             collisionManager.checkWallCollisions(model);
             collisionManager.checkPaddleCollision(model);
+            collisionManager.checkBrickCollisions(model);
 
             if (model.getBall().getY() + GameConstants.BALL_DIAMETER
                     > GameConstants.CANVAS_HEIGHT) {

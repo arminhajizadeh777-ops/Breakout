@@ -1,19 +1,27 @@
 package ir.ut.breakout.model;
 
 import ir.ut.breakout.config.GameConstants;
+import ir.ut.breakout.storage.HighScoreStorage;
+import ir.ut.breakout.storage.InMemoryScoreStorage;
 
 /** Owns gameplay state; the view cannot change it through ReadOnlyGameModel. */
 public class GameModel implements ReadOnlyGameModel {
     private final Paddle paddle;
     private final Ball ball;
+    private final Brick[][] bricks;
+    private final HighScoreStorage highScoreStorage;
     private int score;
     private int highScore;
     private int lives;
+    private int remainingBricks;
     private GameState gameState;
 
     public GameModel() {
         paddle = new Paddle();
         ball = new Ball();
+        bricks = new Brick[GameConstants.BRICK_ROWS][GameConstants.BRICK_COLS];
+        highScoreStorage = new InMemoryScoreStorage();
+        highScore = highScoreStorage.loadHighScore();
         resetGame();
     }
 
@@ -21,8 +29,40 @@ public class GameModel implements ReadOnlyGameModel {
     public void resetGame() {
         score = 0;
         lives = GameConstants.INITIAL_LIVES;
+        initializeBricks();
         resetBallAndPaddle();
         gameState = GameState.READY;
+    }
+
+    private void initializeBricks() {
+        for (int row = 0; row < GameConstants.BRICK_ROWS; row++) {
+            for (int col = 0; col < GameConstants.BRICK_COLS; col++) {
+                double x = GameConstants.BRICK_START_X + col * GameConstants.BRICK_STEP_X;
+                double y = GameConstants.BRICK_START_Y + row * GameConstants.BRICK_STEP_Y;
+                bricks[row][col] = row < GameConstants.BRICK_STRONG_ROWS
+                        ? new StrongBrick(x, y, row, col)
+                        : new Brick(x, y, row, col);
+            }
+        }
+        remainingBricks = GameConstants.BRICK_ROWS * GameConstants.BRICK_COLS;
+    }
+
+    /** A destroyed brick awards points once; a new record is stored immediately. */
+    public void addScore(int points) {
+        if (points < 0) {
+            throw new IllegalArgumentException("Score increment cannot be negative");
+        }
+        score += points;
+        if (score > highScore) {
+            highScore = score;
+            highScoreStorage.saveHighScore(highScore);
+        }
+    }
+
+    public void decrementRemainingBricks() {
+        if (remainingBricks > 0) {
+            remainingBricks--;
+        }
     }
 
     /** Return the ball to its launch position at the centre of the paddle. */
@@ -64,6 +104,11 @@ public class GameModel implements ReadOnlyGameModel {
     }
 
     @Override
+    public Brick[][] getBricks() {
+        return bricks;
+    }
+
+    @Override
     public int getScore() {
         return score;
     }
@@ -79,8 +124,18 @@ public class GameModel implements ReadOnlyGameModel {
     }
 
     @Override
+    public int getRemainingBricks() {
+        return remainingBricks;
+    }
+
+    @Override
     public GameState getGameState() {
         return gameState;
+    }
+
+    @Override
+    public String getStorageModeName() {
+        return highScoreStorage.getModeName();
     }
 }
 

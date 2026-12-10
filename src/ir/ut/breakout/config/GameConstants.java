@@ -40,6 +40,9 @@ public final class GameConstants {
     public static final int BRICK_START_Y = 60;
     public static final int BRICK_STEP_X = 91;
     public static final int BRICK_STEP_Y = 31;
+    public static final int BRICK_NORMAL_HIT_POINTS = 1;
+    public static final int BRICK_STRONG_HIT_POINTS = 2;
+    public static final int BRICK_STRONG_ROWS = 2;
 
     public static final Color COLOR_BG = new Color(0x0B1221);
     public static final Color COLOR_HUD_BG = new Color(0x17243A);
@@ -57,6 +60,9 @@ public final class GameConstants {
     public static final int HUD_TEXT_BASELINE = 24;
     public static final int HUD_FONT_SIZE = 14;
     public static final int PADDLE_CORNER_ARC = 12;
+    public static final int BRICK_CORNER_ARC = 6;
+    public static final int BRICK_CRACK_INSET = 5;
+    public static final float BRICK_CRACK_WIDTH = 2.0f;
     public static final int READY_TITLE_FONT_SIZE = 32;
     public static final int READY_HINT_FONT_SIZE = 16;
     public static final int READY_TITLE_Y = 285;

@@ -6,15 +6,18 @@ public interface ReadOnlyGameModel {
 
     Ball getBall();
 
+    Brick[][] getBricks();
+
     int getScore();
 
     int getHighScore();
 
     int getLives();
 
+    int getRemainingBricks();
+
     GameState getGameState();
 
-    // getBricks(), getRemainingBricks(), and getStorageModeName() are added
-    // when the relevant features arrive in subsequent milestones.
+    String getStorageModeName();
 }
 

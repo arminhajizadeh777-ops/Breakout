@@ -2,10 +2,11 @@ package ir.ut.breakout.controller;
 
 import ir.ut.breakout.config.GameConstants;
 import ir.ut.breakout.model.Ball;
+import ir.ut.breakout.model.Brick;
 import ir.ut.breakout.model.GameModel;
 import ir.ut.breakout.model.Paddle;
 
-/** Resolves wall and paddle collisions; brick collisions arrive in milestone 4. */
+/** Resolves wall, paddle, and maximum-overlap AABB brick collisions. */
 public class CollisionManager {
     public void checkWallCollisions(GameModel model) {
         Ball ball = model.getBall();
@@ -49,5 +50,54 @@ public class CollisionManager {
 
         // Separate overlapping bounding boxes to prevent sticking/jitter.
         ball.setY(paddle.getY() - 2 * ball.getRadius());
+    }
+
+    /** Choose exactly one intersected brick: the one with greatest overlap area. */
+    public void checkBrickCollisions(GameModel model) {
+        Ball ball = model.getBall();
+        Brick[][] bricks = model.getBricks();
+        Brick selected = null;
+        double largestArea = 0.0;
+        double selectedOverlapX = 0.0;
+        double selectedOverlapY = 0.0;
+
+        for (int row = 0; row < GameConstants.BRICK_ROWS; row++) {
+            for (int col = 0; col < GameConstants.BRICK_COLS; col++) {
+                Brick brick = bricks[row][col];
+                if (brick.isDestroyed() || !ball.intersects(brick)) {
+                    continue;
+                }
+
+                double overlapX = Math.min(ball.getX() + ball.getWidth(),
+                        brick.getX() + brick.getWidth())
+                        - Math.max(ball.getX(), brick.getX());
+                double overlapY = Math.min(ball.getY() + ball.getHeight(),
+                        brick.getY() + brick.getHeight())
+                        - Math.max(ball.getY(), brick.getY());
+                double area = overlapX * overlapY;
+
+                if (area > largestArea) {
+                    largestArea = area;
+                    selectedOverlapX = overlapX;
+                    selectedOverlapY = overlapY;
+                    selected = brick;
+                }
+            }
+        }
+
+        if (selected == null) {
+            return;
+        }
+
+        if (selectedOverlapX < selectedOverlapY) {
+            ball.reverseX();
+        } else {
+            ball.reverseY();
+        }
+
+        if (selected.hit()) {
+            model.addScore(GameConstants.BRICK_SCORE);
+            model.decrementRemainingBricks();
+        }
     }
 }
