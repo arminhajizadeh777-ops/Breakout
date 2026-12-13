@@ -58,7 +58,8 @@ public class BreakoutCanvas extends JPanel {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, GameConstants.HUD_FONT_SIZE));
         FontMetrics metrics = g.getFontMetrics();
 
-        g.drawString("BREAKOUT", GameConstants.HUD_SIDE_PADDING,
+        g.drawString("BREAKOUT  |  BRICKS: " + model.getRemainingBricks(),
+                GameConstants.HUD_SIDE_PADDING,
                 GameConstants.HUD_TEXT_BASELINE);
 
         String livesText = "LIVES: " + model.getLives();
@@ -146,23 +147,47 @@ public class BreakoutCanvas extends JPanel {
 
     private void drawStateMessage(Graphics2D g) {
         GameState state = model.getGameState();
-        if (state != GameState.READY && state != GameState.GAME_OVER) {
+        if (state == GameState.RUNNING) {
             return;
+        }
+
+        String title;
+        String hint;
+        switch (state) {
+            case READY:
+                title = "PRESS SPACE TO SERVE";
+                hint = "LEFT / RIGHT or A / D  |  R: Reset  |  M: Storage";
+                break;
+            case PAUSED:
+                title = "PAUSED";
+                hint = "P: Resume  |  R: Reset  |  M: Storage";
+                break;
+            case GAME_OVER:
+                title = "GAME OVER";
+                hint = "Press R to play again";
+                break;
+            case VICTORY:
+                title = "VICTORY!";
+                hint = "All bricks cleared - press R to play again";
+                break;
+            default:
+                return;
+        }
+
+        if (state != GameState.READY) {
+            g.setColor(GameConstants.COLOR_OVERLAY_SHADE);
+            g.fillRect(0, GameConstants.HUD_HEIGHT, GameConstants.CANVAS_WIDTH,
+                    GameConstants.CANVAS_HEIGHT - GameConstants.HUD_HEIGHT);
         }
 
         g.setColor(GameConstants.COLOR_HUD_TEXT);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD,
                 GameConstants.READY_TITLE_FONT_SIZE));
-        drawCentered(g, state == GameState.READY
-                        ? "PRESS SPACE TO SERVE" : "GAME OVER",
-                GameConstants.READY_TITLE_Y);
+        drawCentered(g, title, GameConstants.READY_TITLE_Y);
 
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN,
                 GameConstants.READY_HINT_FONT_SIZE));
-        drawCentered(g, state == GameState.READY
-                        ? "Move with LEFT / RIGHT or A / D"
-                        : "All three lives lost - restart to try again",
-                GameConstants.READY_HINT_Y);
+        drawCentered(g, hint, GameConstants.READY_HINT_Y);
     }
 
     private void drawCentered(Graphics2D g, String text, int baseline) {

@@ -14,6 +14,9 @@ public class InputHandler extends KeyAdapter implements FocusListener {
     private boolean leftPressed;
     private boolean rightPressed;
     private boolean spacePressed;
+    private boolean pausePressed;
+    private boolean resetPressed;
+    private boolean storagePressed;
     private boolean leftArrowPressed;
     private boolean aPressed;
     private boolean rightArrowPressed;
@@ -25,7 +28,8 @@ public class InputHandler extends KeyAdapter implements FocusListener {
 
     @Override
     public void keyPressed(KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.VK_SPACE) {
+        int code = event.getKeyCode();
+        if (code == KeyEvent.VK_SPACE) {
             if (!spacePressed) {
                 spacePressed = true;
                 if (model.getGameState() == GameState.READY) {
@@ -35,16 +39,59 @@ public class InputHandler extends KeyAdapter implements FocusListener {
             }
             return;
         }
-        updateKey(event.getKeyCode(), true);
+
+        if (code == KeyEvent.VK_P) {
+            if (!pausePressed) {
+                pausePressed = true;
+                GameState state = model.getGameState();
+                if (state == GameState.RUNNING) {
+                    model.setGameState(GameState.PAUSED);
+                } else if (state == GameState.PAUSED) {
+                    model.setGameState(GameState.RUNNING);
+                }
+            }
+            return;
+        }
+
+        if (code == KeyEvent.VK_R) {
+            if (!resetPressed) {
+                resetPressed = true;
+                model.resetGame();
+            }
+            return;
+        }
+
+        if (code == KeyEvent.VK_M) {
+            if (!storagePressed) {
+                storagePressed = true;
+                model.toggleStorageStrategy();
+            }
+            return;
+        }
+
+        updateKey(code, true);
     }
 
     @Override
     public void keyReleased(KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.VK_SPACE) {
-            spacePressed = false;
-            return;
+        int code = event.getKeyCode();
+        switch (code) {
+            case KeyEvent.VK_SPACE:
+                spacePressed = false;
+                break;
+            case KeyEvent.VK_P:
+                pausePressed = false;
+                break;
+            case KeyEvent.VK_R:
+                resetPressed = false;
+                break;
+            case KeyEvent.VK_M:
+                storagePressed = false;
+                break;
+            default:
+                updateKey(code, false);
+                break;
         }
-        updateKey(event.getKeyCode(), false);
     }
 
     private void updateKey(int code, boolean pressed) {
@@ -84,6 +131,9 @@ public class InputHandler extends KeyAdapter implements FocusListener {
     @Override
     public void focusLost(FocusEvent event) {
         spacePressed = false;
+        pausePressed = false;
+        resetPressed = false;
+        storagePressed = false;
         leftArrowPressed = false;
         aPressed = false;
         rightArrowPressed = false;

@@ -1,6 +1,7 @@
 package ir.ut.breakout.model;
 
 import ir.ut.breakout.config.GameConstants;
+import ir.ut.breakout.storage.FileScoreStorage;
 import ir.ut.breakout.storage.HighScoreStorage;
 import ir.ut.breakout.storage.InMemoryScoreStorage;
 
@@ -9,7 +10,7 @@ public class GameModel implements ReadOnlyGameModel {
     private final Paddle paddle;
     private final Ball ball;
     private final Brick[][] bricks;
-    private final HighScoreStorage highScoreStorage;
+    private HighScoreStorage highScoreStorage;
     private int score;
     private int highScore;
     private int lives;
@@ -62,7 +63,20 @@ public class GameModel implements ReadOnlyGameModel {
     public void decrementRemainingBricks() {
         if (remainingBricks > 0) {
             remainingBricks--;
+            if (remainingBricks == 0 && gameState == GameState.RUNNING) {
+                gameState = GameState.VICTORY;
+            }
         }
+    }
+
+    /** Switch between RAM and file without losing the best record. */
+    public void toggleStorageStrategy() {
+        HighScoreStorage nextStorage = highScoreStorage instanceof InMemoryScoreStorage
+                ? new FileScoreStorage() : new InMemoryScoreStorage();
+        int best = Math.max(highScore, nextStorage.loadHighScore());
+        nextStorage.saveHighScore(best);
+        highScore = best;
+        highScoreStorage = nextStorage;
     }
 
     /** Return the ball to its launch position at the centre of the paddle. */

@@ -54,6 +54,7 @@ public final class GameConstants {
     public static final Color COLOR_ROW_2_EMERALD = new Color(0x45D7A6);
     public static final Color COLOR_ROW_3_CYAN = new Color(0x5DCEF5);
     public static final Color COLOR_ROW_4_CORAL = new Color(0xF58F7B);
+    public static final Color COLOR_OVERLAY_SHADE = new Color(0, 0, 0, 150);
 
     // View-only constants for the first milestone.
     public static final int HUD_SIDE_PADDING = 16;
