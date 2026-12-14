@@ -13,17 +13,17 @@ public class CollisionManager {
 
         if (ball.getX() <= 0) {
             ball.setX(0);
-            ball.reverseX();
+            if (ball.getVx() < 0) ball.reverseX();
         } else if (ball.getX() + GameConstants.BALL_DIAMETER
                 >= GameConstants.CANVAS_WIDTH) {
             ball.setX(GameConstants.CANVAS_WIDTH - GameConstants.BALL_DIAMETER);
-            ball.reverseX();
+            if (ball.getVx() > 0) ball.reverseX();
         }
 
         // The HUD is a solid top boundary: the ball never enters y < 35.
         if (ball.getY() <= GameConstants.HUD_HEIGHT) {
             ball.setY(GameConstants.HUD_HEIGHT);
-            ball.reverseY();
+            if (ball.getVy() < 0) ball.reverseY();
         }
     }
 
@@ -54,6 +54,12 @@ public class CollisionManager {
 
     /** Choose exactly one intersected brick: the one with greatest overlap area. */
     public void checkBrickCollisions(GameModel model) {
+        Ball ball = model.getBall();
+        checkBrickCollisions(model, ball.getX() - ball.getVx(),
+                ball.getY() - ball.getVy());
+    }
+
+    public void checkBrickCollisions(GameModel model, double previousX, double previousY) {
         Ball ball = model.getBall();
         Brick[][] bricks = model.getBricks();
         Brick selected = null;
@@ -89,10 +95,28 @@ public class CollisionManager {
             return;
         }
 
+        // Preserve the required minimum-overlap reflection axis.
+        // Use the previous position to choose the contact side when possible.
         if (selectedOverlapX < selectedOverlapY) {
-            ball.reverseX();
+            boolean fromLeft = previousX + ball.getWidth() <= selected.getX();
+            boolean fromRight = previousX >= selected.getX() + selected.getWidth();
+            if (!fromLeft && !fromRight) {
+                fromLeft = ball.getX() + ball.getWidth() / 2.0
+                        <= selected.getX() + selected.getWidth() / 2.0;
+            }
+            ball.setX(fromLeft ? selected.getX() - ball.getWidth()
+                    : selected.getX() + selected.getWidth());
+            ball.setVx(fromLeft ? -Math.abs(ball.getVx()) : Math.abs(ball.getVx()));
         } else {
-            ball.reverseY();
+            boolean fromAbove = previousY + ball.getHeight() <= selected.getY();
+            boolean fromBelow = previousY >= selected.getY() + selected.getHeight();
+            if (!fromAbove && !fromBelow) {
+                fromAbove = ball.getY() + ball.getHeight() / 2.0
+                        <= selected.getY() + selected.getHeight() / 2.0;
+            }
+            ball.setY(fromAbove ? selected.getY() - ball.getHeight()
+                    : selected.getY() + selected.getHeight());
+            ball.setVy(fromAbove ? -Math.abs(ball.getVy()) : Math.abs(ball.getVy()));
         }
 
         if (selected.hit()) {

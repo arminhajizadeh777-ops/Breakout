@@ -18,6 +18,8 @@ public class GameEngine implements ActionListener {
     private final CollisionManager collisionManager;
     private final InputHandler inputHandler;
     private final Timer timer;
+    private long lastTime;
+    private double accumulator;
 
     public GameEngine() {
         model = new GameModel();
@@ -35,8 +37,15 @@ public class GameEngine implements ActionListener {
     }
 
     public void start() {
+        lastTime = System.nanoTime();
+        accumulator = 0;
         timer.start();
         SwingUtilities.invokeLater(canvas::requestFocusInWindow);
+    }
+
+    public void stop() {
+        timer.stop();
+        model.saveRecord();
     }
 
     public void tick() {
@@ -54,22 +63,39 @@ public class GameEngine implements ActionListener {
             // Moving the paddle also moves the parked ball.
             model.getBall().attachToPaddle(model.getPaddle());
         } else if (state == GameState.RUNNING) {
+            double previousX = model.getBall().getX();
+            double previousY = model.getBall().getY();
             model.getBall().move();
             collisionManager.checkWallCollisions(model);
             collisionManager.checkPaddleCollision(model);
-            collisionManager.checkBrickCollisions(model);
+            collisionManager.checkBrickCollisions(model, previousX, previousY);
 
             if (model.getBall().getY() + GameConstants.BALL_DIAMETER
                     > GameConstants.CANVAS_HEIGHT) {
                 model.loseLife();
             }
         }
-        canvas.repaint();
     }
 
     @Override
     public void actionPerformed(ActionEvent event) {
-        tick();
+        long now = System.nanoTime();
+        double step = GameConstants.FIXED_STEP_NS;
+        accumulator += Math.min(now - lastTime,
+                step * GameConstants.MAX_UPDATES_PER_FRAME);
+        lastTime = now;
+        int updates = 0;
+        while (accumulator >= step && updates < GameConstants.MAX_UPDATES_PER_FRAME) {
+            tick();
+            accumulator -= step;
+            updates++;
+        }
+        if (accumulator >= step) {
+            accumulator %= step;
+        }
+        if (updates > 0) {
+            canvas.repaint();
+        }
     }
 }
 

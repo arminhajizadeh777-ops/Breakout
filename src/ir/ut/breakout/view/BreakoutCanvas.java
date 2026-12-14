@@ -20,6 +20,15 @@ import java.awt.Stroke;
 
 /** Presentation only: reads the model, paints the scene, never mutates gameplay. */
 public class BreakoutCanvas extends JPanel {
+    private static final Font HUD_FONT = new Font(Font.SANS_SERIF, Font.BOLD, GameConstants.HUD_FONT_SIZE);
+    private static final Font TITLE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, GameConstants.READY_TITLE_FONT_SIZE);
+    private static final Font HINT_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, GameConstants.READY_HINT_FONT_SIZE);
+    private static final Stroke CRACK_STROKE = new BasicStroke(GameConstants.BRICK_CRACK_WIDTH);
+    private static final Color[] DAMAGED_COLORS = {
+        GameConstants.COLOR_ROW_0_GOLD.darker(), GameConstants.COLOR_ROW_1_SILVER.darker(),
+        GameConstants.COLOR_ROW_2_EMERALD.darker(), GameConstants.COLOR_ROW_3_CYAN.darker(),
+        GameConstants.COLOR_ROW_4_CORAL.darker()
+    };
     private final ReadOnlyGameModel model;
 
     public BreakoutCanvas(ReadOnlyGameModel model) {
@@ -55,7 +64,7 @@ public class BreakoutCanvas extends JPanel {
         g.fillRect(0, 0, GameConstants.CANVAS_WIDTH, GameConstants.HUD_HEIGHT);
 
         g.setColor(GameConstants.COLOR_HUD_TEXT);
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, GameConstants.HUD_FONT_SIZE));
+        g.setFont(HUD_FONT);
         FontMetrics metrics = g.getFontMetrics();
 
         g.drawString("BREAKOUT  |  BRICKS: " + model.getRemainingBricks(),
@@ -89,14 +98,14 @@ public class BreakoutCanvas extends JPanel {
                 int height = (int) brick.getHeight();
                 Color color = colorForRow(brick.getRow());
 
-                g.setColor(brick.isDamaged() ? color.darker() : color);
+                g.setColor(brick.isDamaged() ? DAMAGED_COLORS[brick.getRow()] : color);
                 g.fillRoundRect(x, y, width, height,
                         GameConstants.BRICK_CORNER_ARC,
                         GameConstants.BRICK_CORNER_ARC);
 
                 if (brick.isDamaged()) {
                     Stroke oldStroke = g.getStroke();
-                    g.setStroke(new BasicStroke(GameConstants.BRICK_CRACK_WIDTH));
+                    g.setStroke(CRACK_STROKE);
                     g.setColor(GameConstants.COLOR_BG);
                     g.drawLine(x + GameConstants.BRICK_CRACK_INSET,
                             y + GameConstants.BRICK_CRACK_INSET,
@@ -181,12 +190,10 @@ public class BreakoutCanvas extends JPanel {
         }
 
         g.setColor(GameConstants.COLOR_HUD_TEXT);
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD,
-                GameConstants.READY_TITLE_FONT_SIZE));
+        g.setFont(TITLE_FONT);
         drawCentered(g, title, GameConstants.READY_TITLE_Y);
 
-        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN,
-                GameConstants.READY_HINT_FONT_SIZE));
+        g.setFont(HINT_FONT);
         drawCentered(g, hint, GameConstants.READY_HINT_Y);
     }
 

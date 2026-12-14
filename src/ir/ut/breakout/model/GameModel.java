@@ -28,6 +28,7 @@ public class GameModel implements ReadOnlyGameModel {
 
     /** Keep the high score while returning the playfield to the start. */
     public void resetGame() {
+        saveRecord();
         score = 0;
         lives = GameConstants.INITIAL_LIVES;
         initializeBricks();
@@ -48,7 +49,7 @@ public class GameModel implements ReadOnlyGameModel {
         remainingBricks = GameConstants.BRICK_ROWS * GameConstants.BRICK_COLS;
     }
 
-    /** A destroyed brick awards points once; a new record is stored immediately. */
+    /** A destroyed brick awards points once; a new record is tracked immediately. */
     public void addScore(int points) {
         if (points < 0) {
             throw new IllegalArgumentException("Score increment cannot be negative");
@@ -56,7 +57,9 @@ public class GameModel implements ReadOnlyGameModel {
         score += points;
         if (score > highScore) {
             highScore = score;
-            highScoreStorage.saveHighScore(highScore);
+            if (highScoreStorage instanceof InMemoryScoreStorage) {
+                highScoreStorage.saveHighScore(highScore);
+            }
         }
     }
 
@@ -65,12 +68,14 @@ public class GameModel implements ReadOnlyGameModel {
             remainingBricks--;
             if (remainingBricks == 0 && gameState == GameState.RUNNING) {
                 gameState = GameState.VICTORY;
+                saveRecord();
             }
         }
     }
 
     /** Switch between RAM and file without losing the best record. */
     public void toggleStorageStrategy() {
+        saveRecord();
         HighScoreStorage nextStorage = highScoreStorage instanceof InMemoryScoreStorage
                 ? new FileScoreStorage() : new InMemoryScoreStorage();
         int best = Math.max(highScore, nextStorage.loadHighScore());
@@ -97,6 +102,13 @@ public class GameModel implements ReadOnlyGameModel {
             gameState = GameState.READY;
         } else {
             gameState = GameState.GAME_OVER;
+            saveRecord();
+        }
+    }
+
+    public void saveRecord() {
+        if (highScore > 0) {
+            highScoreStorage.saveHighScore(highScore);
         }
     }
 

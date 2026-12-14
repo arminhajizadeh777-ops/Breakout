@@ -12,7 +12,9 @@ public final class GameConstants {
     public static final int HUD_HEIGHT = 35;
 
     public static final int FPS = 60;
-    public static final int TIMER_DELAY_MS = 16;
+    public static final int TIMER_DELAY_MS = 4;
+    public static final double FIXED_STEP_NS = 1_000_000_000.0 / FPS;
+    public static final int MAX_UPDATES_PER_FRAME = 5;
 
     public static final int INITIAL_LIVES = 3;
     public static final int BRICK_SCORE = 100;
